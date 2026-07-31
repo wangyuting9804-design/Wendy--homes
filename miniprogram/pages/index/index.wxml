@@ -1,0 +1,42 @@
+<view class="page">
+  <view class="hero">
+    <text class="brand">Wendy Homes</text>
+    <text class="desc">附近房源 · 点击列表或标记查看</text>
+  </view>
+
+  <map
+    id="homeMap"
+    class="map"
+    latitude="{{latitude}}"
+    longitude="{{longitude}}"
+    scale="{{scale}}"
+    markers="{{markers}}"
+    show-location
+    enable-scroll
+    enable-zoom
+    bindmarkertap="onMarkerTap"
+    bindcallouttap="onCalloutTap"
+  >
+    <cover-view class="map-tip">微信原生地图（腾讯底图）</cover-view>
+  </map>
+
+  <view class="list">
+    <view class="list-title">附近房源</view>
+    <block wx:for="{{homes}}" wx:key="id">
+      <view
+        class="item {{activeId === item.id ? 'is-active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onSelectHome"
+      >
+        <view class="item-main">
+          <text class="item-title">{{item.title}}</text>
+          <text class="item-meta">{{item.rooms}} · {{item.area}} · {{item.address}}</text>
+        </view>
+        <view class="item-side">
+          <text class="price">{{item.price}}</text>
+          <text class="link" data-id="{{item.id}}" catchtap="onOpenDetail">详情</text>
+        </view>
+      </view>
+    </block>
+  </view>
+</view>

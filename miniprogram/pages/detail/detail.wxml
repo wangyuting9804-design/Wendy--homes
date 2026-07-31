@@ -1,0 +1,36 @@
+<view class="page" wx:if="{{home}}">
+  <map
+    class="map"
+    latitude="{{home.latitude}}"
+    longitude="{{home.longitude}}"
+    scale="16"
+    markers="{{markers}}"
+    show-location
+  />
+
+  <view class="card">
+    <text class="title">{{home.title}}</text>
+    <text class="price">{{home.price}}</text>
+    <view class="row">
+      <text class="label">户型</text>
+      <text class="value">{{home.rooms}}</text>
+    </view>
+    <view class="row">
+      <text class="label">面积</text>
+      <text class="value">{{home.area}}</text>
+    </view>
+    <view class="row">
+      <text class="label">地址</text>
+      <text class="value">{{home.address}}</text>
+    </view>
+  </view>
+
+  <view class="actions">
+    <button class="btn btn-ghost" bindtap="onOpenLocation">打开地图导航</button>
+    <button class="btn btn-primary" bindtap="onBack">返回列表</button>
+  </view>
+</view>
+
+<view class="empty" wx:else>
+  <text>未找到该房源</text>
+</view>
