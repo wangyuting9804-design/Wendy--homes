@@ -1,0 +1,23 @@
+{
+  "name": "wendy-homes-map-plugin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Wendy Homes 高德地图 Vue 插件（基于 vue-amap）",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "vue": "^2.7.16",
+    "vue-amap": "^0.5.10"
+  },
+  "devDependencies": {
+    "vite": "^4.5.5",
+    "vite-plugin-vue2": "^2.0.3",
+    "vue-template-compiler": "^2.7.16"
+  },
+  "engines": {
+    "node": ">=16"
+  }
+}
