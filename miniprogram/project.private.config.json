@@ -1,0 +1,7 @@
+{
+  "description": "本地私有配置，可按需修改 appid",
+  "projectname": "wendy-homes-map",
+  "setting": {
+    "compileHotReLoad": true
+  }
+}

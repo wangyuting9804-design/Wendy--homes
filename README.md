@@ -1,5 +1,27 @@
 # Wendy Homes 地图插件
 
+提供两套实现：
+
+| 端 | 目录 | 地图 | Key |
+|--|--|--|--|
+| Web（Vue 2） | `src/` | OpenStreetMap + Leaflet | 不需要 |
+| 微信小程序 | `miniprogram/` | 原生 `<map>`（腾讯底图） | 基础不需要 |
+
+---
+
+## 微信小程序（推荐你现在用）
+
+```bash
+# 用微信开发者工具导入目录：
+# /path/to/Wendy--homes/miniprogram
+```
+
+详见 [`miniprogram/README.md`](./miniprogram/README.md)。
+
+---
+
+## Web 插件
+
 基于 **OpenStreetMap + Leaflet** 的免费地图 Vue 2 插件，适合房源/门店标注与地点搜索。  
 **无需高德/谷歌等商业 Key。**
 

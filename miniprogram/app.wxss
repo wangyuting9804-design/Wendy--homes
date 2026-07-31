@@ -1,0 +1,18 @@
+page {
+  --ink: #1a2332;
+  --muted: #5c6b7a;
+  --sand: #f3efe8;
+  --line: #d9e0e8;
+  --accent: #1f6f8b;
+  --warm: #c45c26;
+  background: var(--sand);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue",
+    sans-serif;
+  box-sizing: border-box;
+}
+
+.price {
+  color: var(--warm);
+  font-weight: 600;
+}
