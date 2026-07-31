@@ -12,6 +12,9 @@ export default defineConfig({
   },
   server: {
     host: '0.0.0.0',
-    port: 5173
+    port: 5173,
+    // 允许 Cloudflare / localtunnel 等外网预览域名访问
+    allowedHosts: true,
+    strictPort: true
   }
 });
