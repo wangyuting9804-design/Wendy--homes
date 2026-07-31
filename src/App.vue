@@ -2,7 +2,7 @@
   <div class="app">
     <header class="app__header">
       <div class="app__brand">Wendy Homes</div>
-      <p class="app__desc">高德地图插件演示 · 点击标记查看房源</p>
+      <p class="app__desc">免费地图插件（OpenStreetMap）· 点击标记查看房源</p>
     </header>
 
     <main class="app__main">
@@ -34,11 +34,11 @@
     </main>
 
     <p class="app__tip">
-      当前使用演示 Key。正式上线请到
-      <a href="https://console.amap.com/dev/key/app" target="_blank" rel="noopener"
-        >高德控制台</a
+      使用社区免费地图
+      <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener"
+        >OpenStreetMap</a
       >
-      申请自己的 Web 端 Key，并写入 <code>.env</code>。
+      + Leaflet，无需申请 Key。
     </p>
   </div>
 </template>

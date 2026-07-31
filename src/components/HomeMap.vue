@@ -1,35 +1,39 @@
 <template>
   <div class="home-map">
-    <el-amap-search-box
-      v-if="showSearch"
-      class="home-map__search"
-      :search-option="searchOption"
-      :on-search-result="onSearchResult"
-    />
-    <el-amap
+    <form v-if="showSearch" class="home-map__search" @submit.prevent="onSearch">
+      <input
+        v-model.trim="query"
+        type="search"
+        class="home-map__input"
+        placeholder="搜索地点（OpenStreetMap）"
+        :disabled="searching"
+      />
+      <button type="submit" class="home-map__btn" :disabled="!query || searching">
+        {{ searching ? '…' : '搜索' }}
+      </button>
+    </form>
+
+    <l-map
       class="home-map__canvas"
-      :vid="vid"
       :zoom="innerZoom"
-      :center="innerCenter"
-      :plugin="mapPlugins"
-      :events="mapEvents"
+      :center="leafletCenter"
+      :options="mapOptions"
+      @update:center="onCenterUpdate"
+      @update:zoom="onZoomUpdate"
     >
-      <el-amap-marker
+      <l-tile-layer :url="tileUrl" :attribution="attribution" />
+      <l-control-zoom position="bottomright" />
+      <l-marker
         v-for="(item, index) in markers"
         :key="item.id || index"
-        :position="item.position"
-        :title="item.title"
-        :events="markerEvents(item, index)"
-      />
-      <el-amap-info-window
-        v-if="activeMarker"
-        :position="activeMarker.position"
-        :visible="infoVisible"
-        :content="infoContent"
-        :offset="[0, -30]"
-        :events="{ close: closeInfo }"
-      />
-    </el-amap>
+        :lat-lng="toLatLng(item.position)"
+        @click="onMarkerClick(item, index)"
+      >
+        <l-popup :content="popupHtml(item)" />
+      </l-marker>
+    </l-map>
+
+    <p v-if="searchError" class="home-map__error">{{ searchError }}</p>
   </div>
 </template>
 
@@ -37,20 +41,16 @@
 export default {
   name: 'HomeMap',
   props: {
-    vid: {
-      type: String,
-      default: 'wendy-home-map'
-    },
-    /** 中心点 [lng, lat] */
+    /** 中心点 [lng, lat]，与常见地图 API 一致 */
     center: {
       type: Array,
-      default: () => [121.59996, 31.197646]
+      default: () => [121.4737, 31.2304]
     },
     zoom: {
       type: Number,
       default: 12
     },
-    /** 房源标记：{ id, title, address, position: [lng, lat], price? } */
+    /** 标记：{ id, title, address, price, position: [lng, lat] } */
     markers: {
       type: Array,
       default: () => []
@@ -58,61 +58,29 @@ export default {
     showSearch: {
       type: Boolean,
       default: true
-    },
-    showToolBar: {
-      type: Boolean,
-      default: true
-    },
-    showScale: {
-      type: Boolean,
-      default: true
     }
   },
   data() {
     return {
-      innerCenter: this.center.slice(),
       innerZoom: this.zoom,
-      activeMarker: null,
-      infoVisible: false,
-      searchOption: {
-        city: '全国',
-        citylimit: false
+      innerCenter: this.center.slice(),
+      query: '',
+      searching: false,
+      searchError: '',
+      mapOptions: {
+        zoomControl: false,
+        attributionControl: true
       },
-      mapEvents: {
-        click: () => this.closeInfo()
-      }
+      tileUrl: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     };
   },
   computed: {
-    mapPlugins() {
-      const plugins = [];
-      if (this.showToolBar) {
-        plugins.push({
-          pName: 'ToolBar',
-          position: 'RB'
-        });
-      }
-      if (this.showScale) {
-        plugins.push({
-          pName: 'Scale',
-          position: 'LB'
-        });
-      }
-      return plugins;
-    },
-    infoContent() {
-      if (!this.activeMarker) return '';
-      const { title, address, price } = this.activeMarker;
-      const priceHtml = price
-        ? `<div class="home-map-info__price">${price}</div>`
-        : '';
-      return `
-        <div class="home-map-info">
-          <div class="home-map-info__title">${title || '房源'}</div>
-          ${address ? `<div class="home-map-info__address">${address}</div>` : ''}
-          ${priceHtml}
-        </div>
-      `;
+    /** Leaflet 使用 [lat, lng] */
+    leafletCenter() {
+      const [lng, lat] = this.innerCenter;
+      return [lat, lng];
     }
   },
   watch: {
@@ -126,28 +94,37 @@ export default {
     }
   },
   methods: {
-    markerEvents(item, index) {
-      return {
-        click: () => {
-          this.activeMarker = item;
-          this.infoVisible = true;
-          this.innerCenter = item.position.slice();
-          this.$emit('marker-click', item, index);
-        }
-      };
+    toLatLng(position) {
+      const [lng, lat] = position;
+      return [lat, lng];
     },
-    closeInfo() {
-      this.infoVisible = false;
-      this.activeMarker = null;
+    popupHtml(item) {
+      const price = item.price
+        ? `<div class="home-map-info__price">${item.price}</div>`
+        : '';
+      return `
+        <div class="home-map-info">
+          <div class="home-map-info__title">${item.title || '房源'}</div>
+          ${
+            item.address
+              ? `<div class="home-map-info__address">${item.address}</div>`
+              : ''
+          }
+          ${price}
+        </div>
+      `;
     },
-    onSearchResult(pois) {
-      if (!pois || !pois.length) return;
-      const { lng, lat } = pois[0];
-      this.innerCenter = [lng, lat];
-      this.innerZoom = 15;
-      this.$emit('search', pois);
+    onMarkerClick(item, index) {
+      this.innerCenter = item.position.slice();
+      this.$emit('marker-click', item, index);
     },
-    /** 供父组件调用：定位到某个标记 */
+    onCenterUpdate(latLng) {
+      if (!latLng) return;
+      this.innerCenter = [latLng.lng, latLng.lat];
+    },
+    onZoomUpdate(zoom) {
+      this.innerZoom = zoom;
+    },
     focusMarker(idOrIndex) {
       const item =
         typeof idOrIndex === 'number'
@@ -156,8 +133,44 @@ export default {
       if (!item) return;
       this.innerCenter = item.position.slice();
       this.innerZoom = 16;
-      this.activeMarker = item;
-      this.infoVisible = true;
+    },
+    async onSearch() {
+      if (!this.query || this.searching) return;
+      this.searching = true;
+      this.searchError = '';
+      try {
+        // Nominatim 免费地理编码（请勿高频调用）
+        const url = new URL('https://nominatim.openstreetmap.org/search');
+        url.searchParams.set('q', this.query);
+        url.searchParams.set('format', 'json');
+        url.searchParams.set('limit', '5');
+        const res = await fetch(url.toString(), {
+          headers: {
+            Accept: 'application/json'
+          }
+        });
+        if (!res.ok) throw new Error('搜索服务暂时不可用');
+        const pois = await res.json();
+        if (!pois.length) {
+          this.searchError = '未找到相关地点';
+          return;
+        }
+        const first = pois[0];
+        this.innerCenter = [Number(first.lon), Number(first.lat)];
+        this.innerZoom = 15;
+        this.$emit(
+          'search',
+          pois.map((p) => ({
+            name: p.display_name,
+            lng: Number(p.lon),
+            lat: Number(p.lat)
+          }))
+        );
+      } catch (e) {
+        this.searchError = e.message || '搜索失败';
+      } finally {
+        this.searching = false;
+      }
     }
   }
 };
@@ -176,20 +189,68 @@ export default {
 .home-map__canvas {
   width: 100%;
   height: 100%;
+  z-index: 0;
 }
 
 .home-map__search {
   position: absolute;
   top: 16px;
   left: 16px;
-  z-index: 10;
-  width: min(320px, calc(100% - 32px));
+  z-index: 1000;
+  display: flex;
+  gap: 8px;
+  width: min(360px, calc(100% - 32px));
+}
+
+.home-map__input {
+  flex: 1;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #c5d0da;
+  background: #fff;
+  font-family: "IBM Plex Sans", "Noto Sans SC", sans-serif;
+  font-size: 14px;
+  color: #1a2332;
+}
+
+.home-map__input:focus {
+  outline: 2px solid #1f6f8b;
+  outline-offset: 0;
+}
+
+.home-map__btn {
+  height: 40px;
+  padding: 0 14px;
+  border: none;
+  background: #1f6f8b;
+  color: #fff;
+  font-family: "IBM Plex Sans", "Noto Sans SC", sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.home-map__btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.home-map__error {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 1000;
+  margin: 0;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #c45c26;
+  font-family: "IBM Plex Sans", "Noto Sans SC", sans-serif;
+  font-size: 13px;
 }
 
 .home-map-info {
-  min-width: 160px;
-  max-width: 240px;
-  font-family: "PingFang SC", "Noto Sans SC", sans-serif;
+  min-width: 140px;
+  max-width: 220px;
+  font-family: "IBM Plex Sans", "Noto Sans SC", sans-serif;
 }
 
 .home-map-info__title {
