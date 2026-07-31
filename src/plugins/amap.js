@@ -21,18 +21,23 @@ const AmapPlugin = {
     if (AmapPlugin.installed) return;
     AmapPlugin.installed = true;
 
-    const key = options.key || import.meta.env.VITE_AMAP_KEY;
-    if (!key || key === 'your_amap_key_here') {
-      // eslint-disable-next-line no-console
-      console.warn(
-        '[WendyMap] 未配置高德 Key。请在 .env 中设置 VITE_AMAP_KEY，或在 Vue.use 时传入 key。'
-      );
+    const key =
+      options.key ||
+      import.meta.env.VITE_AMAP_KEY ||
+      '160cab8ad6c50752175d76e61ef92c50';
+
+    // 新版 Key 需配合安全密钥；旧演示 Key 可省略
+    if (options.securityJsCode || import.meta.env.VITE_AMAP_SECURITY_CODE) {
+      window._AMapSecurityConfig = {
+        securityJsCode:
+          options.securityJsCode || import.meta.env.VITE_AMAP_SECURITY_CODE
+      };
     }
 
     Vue.use(VueAMap);
 
     VueAMap.initAMapApiLoader({
-      key: key || '',
+      key,
       plugin: options.plugin || DEFAULT_PLUGINS,
       v: options.v || '1.4.15',
       uiVersion: options.uiVersion || '1.0'

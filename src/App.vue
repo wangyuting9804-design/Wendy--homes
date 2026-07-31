@@ -33,9 +33,12 @@
       </section>
     </main>
 
-    <p v-if="!hasKey" class="app__tip">
-      请先配置高德 Key：复制 <code>.env.example</code> 为 <code>.env</code>，填入
-      <code>VITE_AMAP_KEY</code> 后重新启动。
+    <p class="app__tip">
+      当前使用演示 Key。正式上线请到
+      <a href="https://console.amap.com/dev/key/app" target="_blank" rel="noopener"
+        >高德控制台</a
+      >
+      申请自己的 Web 端 Key，并写入 <code>.env</code>。
     </p>
   </div>
 </template>
@@ -48,10 +51,6 @@ export default {
   components: { HomeMap },
   data() {
     return {
-      hasKey: Boolean(
-        import.meta.env.VITE_AMAP_KEY &&
-          import.meta.env.VITE_AMAP_KEY !== 'your_amap_key_here'
-      ),
       activeId: null,
       mapCenter: [121.4737, 31.2304],
       homes: [

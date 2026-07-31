@@ -17,13 +17,21 @@
 
 ```bash
 cp .env.example .env
-# 编辑 .env，填入 VITE_AMAP_KEY=你的Key
-
 npm install
 npm run dev
 ```
 
-浏览器打开终端提示的本地地址（默认 `http://localhost:5173`）。
+浏览器打开 `http://localhost:5173`。
+
+项目已内置 vue-amap 文档演示 Key，可直接跑通地图。  
+**正式上线**请到 [高德控制台](https://console.amap.com/dev/key/app) 用你的手机号注册并申请 Web 端 Key，写入 `.env`：
+
+```bash
+VITE_AMAP_KEY=你的Key
+VITE_AMAP_SECURITY_CODE=你的安全密钥   # 2021-12 后新申请的 Key 需要
+```
+
+> 高德申请必须大陆手机号 + 短信验证码，无法由他人代申请。
 
 ## 在项目中作为插件使用
 
